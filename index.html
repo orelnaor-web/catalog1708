@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קלאס MEN בני ברק — Champion</title>
+<style>
+/* ==========================================================================
+   פריסת קטלוג להזמנות שהתקבלו. רקע בהיר ותמונות גדולות: המטרה כאן היא
+   להסתכל על מה הלקוח הזמין, ולכן התמונה היא העיקר והמספרים לידה.
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --navy: #0D1B2A; --navy-2: #16283C; --gold: #C9A84C;
+  --ink: #16212B; --ink-2: #55677A; --ink-3: #8A9BAC;
+  --line: #E2E8ED; --line-2: #CFD8E0; --bg: #F5F7F9; --card: #fff;
+  --green: #17915A; --shadow: 0 1px 2px rgba(16,33,48,.06), 0 4px 14px rgba(16,33,48,.06);
+  --ease: cubic-bezier(.25, .1, .25, 1);
+}
+:where(button, input, a):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+body {
+  margin: 0; background: var(--bg); color: var(--ink); direction: rtl;
+  font-family: "Segoe UI", Rubik, Arial, sans-serif; font-size: 15px; line-height: 1.5;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+img { display: block; max-width: 100%; }
+
+.top { position: sticky; top: 0; z-index: 40; background: var(--navy); color: #fff;
+       box-shadow: 0 2px 14px rgba(13,27,42,.22); }
+.top__bar { max-width: 1500px; margin: 0 auto; padding: 14px 20px;
+            display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.brand__name { font-family: Georgia, serif; font-size: 21px; font-weight: 700; color: var(--gold); }
+.who { font-size: 17px; font-weight: 700; }
+.who small { display: block; font-size: 11.5px; color: #8FA3B5; font-weight: 400; }
+.search { margin-inline-start: auto; position: relative; }
+.search input { width: 260px; padding: 9px 34px 9px 12px; border: 1px solid #2C4258;
+                border-radius: 9px; background: #0A1622; color: #fff; }
+.search input:focus { outline: none; border-color: var(--gold); }
+.search span { position: absolute; inset-inline-start: 11px; top: 50%;
+               transform: translateY(-50%); color: #6E8497; pointer-events: none; }
+
+.strip { max-width: 1500px; margin: 0 auto; padding: 0 20px 14px;
+         display: flex; gap: 26px; flex-wrap: wrap; }
+.stat b { display: block; font-size: 20px; color: var(--gold); }
+.stat span { font-size: 11px; color: #8FA3B5; }
+
+/* ------------------------------------------------------------ מסננים --- */
+/* אותה שפה כמו במסנני קטלוג המלאי: צ'יפ נלחץ = נבחר, קבוצה ריקה = הכל.
+   ככה מי שמכיר את קטלוג הלקוחות לא צריך ללמוד ממשק שני. */
+.filters { max-width: 1500px; margin: 0 auto; padding: 0 20px 14px;
+           display: grid; gap: 7px; }
+/* כיווץ המסננים. עם הרבה עונות, מספרי מסמך וקטגוריות הרצועה הזו גדלה
+   עד שהיא תופסת חצי מסך, והכרטיסים — שהם כל העניין — נדחקים מתחת לקיפול.
+   הכיווץ משאיר את השורה הראשונה גלויה ולא מסתיר הכל, כדי שיישאר ברור
+   שיש כאן מסננים ומה מסומן בהם. */
+.filters.is-collapsed { max-height: 34px; overflow: hidden;
+                        -webkit-mask-image: linear-gradient(#000 12px, transparent);
+                        mask-image: linear-gradient(#000 12px, transparent); }
+.ftoggle { display: flex; justify-content: flex-end; max-width: 1500px;
+           margin: 0 auto; padding: 0 20px 10px; }
+.ftoggle button { background: #16283C; border: 1px solid #2C4258; color: #DCE5EE;
+                  border-radius: 999px; padding: 4px 13px; font-size: 12px;
+                  transition: background .18s var(--ease); }
+.ftoggle button:hover { background: #22384E; }
+.ftoggle .n { color: var(--gold); font-weight: 700; margin-inline-start: 5px; }
+.frow { display: flex; align-items: flex-start; gap: 8px; }
+.frow > b { flex: 0 0 74px; font-size: 11px; font-weight: 400; color: #8FA3B5;
+            padding-top: 6px; }
+.fchips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.chip { background: #16283C; border: 1px solid #2C4258; color: #DCE5EE;
+        border-radius: 999px; padding: 4px 12px; font-size: 12px;
+        transition: background .18s var(--ease), border-color .18s var(--ease); }
+.chip:hover { background: #22384E; }
+.chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold);
+                             color: var(--navy); font-weight: 700; }
+.chip--doc { direction: ltr; }
+.chip__n { opacity: .6; font-size: 10px; margin-inline-start: 5px; }
+.chip[aria-pressed="true"] .chip__n { opacity: .75; }
+.freset { background: none; border: 0; color: #8FA3B5; font-size: 12px;
+          text-decoration: underline; padding: 4px 2px; }
+.freset:hover { color: #fff; }
+.frow--tools { align-items: center; }
+
+.btn-x { border: 0; border-radius: 9px; padding: 9px 16px; font-weight: 700;
+         font-size: 13px; background: var(--gold); color: var(--navy);
+         transition: background .18s var(--ease); }
+.btn-x:hover { background: #DDBB5B; }
+.btn-x:disabled { opacity: .45; cursor: not-allowed; }
+.btn-x--ghost { background: #16283C; color: #DCE5EE; border: 1px solid #2C4258; }
+.btn-x--ghost:hover { background: #22384E; }
+
+/* כותרת שמופיעה רק בהדפסה/PDF: על הנייר אין מסננים ואין כפתורים, ובלי
+   שורת ההקשר הזו אי אפשר לדעת מה בדיוק מודפס. */
+.printmeta { display: none; }
+
+.wrap { max-width: 1500px; margin: 0 auto; padding: 20px; }
+.count { color: var(--ink-2); font-size: 14px; margin-bottom: 14px; }
+.count strong { color: var(--ink); }
+
+/* 400 ולא 330: הכרטיס מחזיק טבלה של ארבע עמודות, ושתיים מהן כספיות.
+   בקטלוג חשבוניות הסכומים הם חמש ספרות ("₪66,500.00") והטבלה נחתכה. */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+        overflow: hidden; box-shadow: var(--shadow); display: grid;
+        grid-template-columns: 150px 1fr; }
+.card.is-hidden { display: none; }
+.card__media { position: relative; background: #fff; border: 0; padding: 0;
+               border-inline-start: 1px solid var(--line); cursor: zoom-in; }
+.card__media img { width: 100%; height: 100%; object-fit: contain; }
+.ph { position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 6px;
+      background: linear-gradient(150deg, #16283C 0%, #0D1B2A 62%, #12233A 100%); }
+.ph b { font-family: Georgia, serif; font-size: 13px; letter-spacing: 2px; color: var(--gold); opacity: .85; }
+.ph span { font-size: 10px; color: #8FA3B5; direction: ltr; }
+.card__more { position: absolute; bottom: 6px; inset-inline-start: 6px;
+              background: rgba(13,27,42,.82); color: #fff; font-size: 10px;
+              padding: 2px 7px; border-radius: 999px; }
+
+.card__body { padding: 12px 13px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card__code { font-weight: 700; font-size: 15px; direction: ltr; text-align: right; }
+.card__desc { font-size: 12px; color: var(--ink-2); direction: ltr; text-align: right;
+              overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { font-size: 10px; padding: 2px 8px; border-radius: 999px;
+       background: #EEF2F6; color: var(--ink-2); }
+.tag--season { background: #E7F0FB; color: #2563EB; }
+/* מספר ההזמנה על הכרטיס: כשמאחדים כמה הזמנות לקטלוג אחד זו התשובה
+   לשאלה "מאיזו הזמנה הפריט הזה הגיע" בלי לסנן. */
+.tag--doc { background: #FBF3DF; color: #8A6D1B; direction: ltr; font-weight: 700; }
+
+.prices { display: flex; gap: 14px; font-size: 12px; color: var(--ink-3); }
+.prices b { display: block; font-size: 14px; color: var(--ink); }
+.prices .paid b { color: var(--green); }
+.prices .disc b { color: #B26B00; }
+
+/* גלילה אופקית כרשת ביטחון: גם ברוחב כרטיס גדול יותר, מסך צר או סכום
+   חריג עדיין יכולים לדחוק את הטבלה — ואז עדיף לגלול אותה מאשר לחתוך
+   מספר באמצע. */
+.sizes-wrap { overflow-x: auto; margin-inline: -2px; }
+table.sizes { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.sizes th { background: #F2F5F8; color: var(--ink-2); font-weight: 600;
+                 padding: 4px 6px; text-align: center; border: 1px solid var(--line);
+                 white-space: nowrap; }
+table.sizes td { padding: 4px 6px; text-align: center; border: 1px solid var(--line);
+                 white-space: nowrap; }
+table.sizes td.size { font-weight: 700; direction: ltr; }
+table.sizes tr.total td { background: #FBF6E7; font-weight: 700; }
+/* מידה עם פער — הסימון על השורה עצמה ולא רק בסיכום, כי בדרך כלל רק
+   חלק מהמידות של הדגם בעייתי. הצבע מבדיל בין שלושת המצבים שפעם נראו
+   זהים: אדום = לא יגיע, ירוק = יושב אצלנו ואפשר לשלוח היום, כחול =
+   בדרך ואין מה לעשות. */
+table.sizes tr.st-d td { background: #FBE9E7; color: #B23A30; }
+table.sizes tr.st-d td.size::after { content: ' ✖'; }
+table.sizes tr.st-a td, table.sizes tr.st-p td { background: #E8F5EC; color: #12704A; }
+table.sizes tr.st-a td.size::after, table.sizes tr.st-p td.size::after { content: ' ●'; }
+table.sizes tr.st-t td { background: #FCF2E0; color: #8A6A15; }
+table.sizes tr.st-w td { background: #EDF2FA; color: #35538A; }
+table.sizes tr.st-n td { color: #8A9BAC; }
+
+.card--d { border-color: #E8B4AE; }
+.card--a { border-color: #A9D8BC; }
+
+.tag--d { background: #FBE9E7; color: #B23A30; font-weight: 700; }
+.tag--a, .tag--p { background: #E8F5EC; color: #12704A; font-weight: 700; }
+.tag--t { background: #FCF2E0; color: #8A6A15; font-weight: 700; }
+.tag--w { background: #EDF2FA; color: #35538A; font-weight: 700; }
+.tag--n { background: #F2F5F8; color: #55677A; font-weight: 700; }
+
+/* הסכום שמשלמים בפועל — לבן ומודגש, כדי שלא יתחרה בצבעי הסטטוסים */
+.stat--vat b { color: #FFFFFF; font-weight: 700; }
+.stat--d b { color: #FF8A7A; }
+.stat--a b, .stat--p b { color: #6FD3A0; }
+.stat--t b { color: #E6C266; }
+.stat--w b { color: #8FB0E8; }
+
+/* צ'יפ מסנן סטטוס — נושא את צבע הסטטוס גם כשהוא כבוי, אחרת שורת
+   המסננים היא שבעה כפתורים אפורים שאי אפשר להבדיל ביניהם במבט. */
+.chip--st { border-inline-start: 4px solid currentColor; }
+.chip--st-d { color: #B23A30; }
+.chip--st-a, .chip--st-p { color: #12704A; }
+.chip--st-t { color: #8A6A15; }
+.chip--st-w { color: #35538A; }
+.chip--st-n, .chip--st-s { color: #55677A; }
+
+.note { max-width: 1500px; margin: 0 auto 14px; padding: 10px 14px;
+        background: #FCF2E0; border: 1px solid #E3C68A; border-radius: 10px;
+        color: #6B5312; font-size: 12.5px; }
+.note b { color: #4A3A0B; }
+
+.empty { text-align: center; padding: 60px 20px; color: var(--ink-3); }
+
+/* ---------------------------------------------------------------- זום --- */
+/* ההתאמה לגודל המסך נעשית ב-CSS ולא בחישוב JS. חישוב שרץ לפני שהתמונה
+   נטענה או לפני שלחלון יש מידות נותן קנה מידה 1, והתמונה בגודל מלא
+   (1400px) גולשת מתחת לקצה המסך ונראית חתוכה. עם max-height היא תמיד
+   נכנסת, וה-transform רק מכפיל מעליה. */
+.zoom { position: fixed; inset: 0; z-index: 80; background: rgba(8,16,24,.95);
+        display: none; grid-template-rows: 1fr auto; overflow: hidden; }
+.zoom.open { display: grid; }
+.zoom__stage { display: grid; place-items: center; overflow: hidden; min-height: 0;
+               padding: 60px 16px 8px; }
+.zoom img { max-width: 92vw; max-height: calc(100vh - 210px); object-fit: contain;
+            transform-origin: center center; cursor: zoom-in; user-select: none;
+            transition: transform .12s ease-out; }
+.zoom img.zoomed { cursor: grab; }
+.zoom img.dragging { cursor: grabbing; transition: none; }
+.zoom__bar { position: fixed; top: 14px; inset-inline-start: 14px; z-index: 3; display: flex; gap: 8px; }
+.zoom__bar button { width: 38px; height: 38px; border: 0; border-radius: 9px;
+                    background: #16283C; color: #DCE5EE; font-size: 17px; }
+.zoom__bar button:hover { background: #22384E; color: #fff; }
+.zoom__cap { position: fixed; top: 18px; inset-inline-end: 18px; color: #9FB2C4;
+             font-size: 13px; z-index: 3; direction: ltr; }
+
+/* חיצים גדולים על גבי התמונה — מעבר בין תמונות הפריט בלי מקלדת */
+.zoom__nav { position: fixed; top: 50%; transform: translateY(-50%); z-index: 3;
+             width: 46px; height: 76px; border: 0; border-radius: 10px;
+             background: rgba(22,40,60,.72); color: #fff; font-size: 26px; }
+.zoom__nav:hover { background: rgba(34,56,78,.95); }
+.zoom__nav--prev { inset-inline-end: 14px; }
+.zoom__nav--next { inset-inline-start: 14px; }
+
+.zoom__foot { padding: 6px 12px 12px; text-align: center; }
+.zoom__thumbs { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+                margin-bottom: 8px; }
+.zoom__thumbs button { width: 52px; height: 68px; padding: 0; border-radius: 8px;
+                       border: 2px solid transparent; background: #16283C;
+                       overflow: hidden; }
+.zoom__thumbs button[aria-current="true"] { border-color: var(--gold); }
+.zoom__thumbs img { width: 100%; height: 100%; object-fit: contain; }
+.zoom__hint { color: #6E8497; font-size: 12px; }
+
+@media (max-width: 700px) {
+  .grid { grid-template-columns: 1fr; }
+  .card { grid-template-columns: 118px 1fr; }
+  .search input { width: 100%; }
+  .search { width: 100%; }
+}
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #fff; font-size: 10px; }
+  .top { position: static; box-shadow: none; background: #fff; color: var(--ink); }
+  .brand__name { color: #8A6D1B; }
+  .who small { color: #55677A; }
+  .stat b { color: #8A6D1B; }
+  .stat span { color: #55677A; }
+  .search, .zoom, .count, .filters, .btn-x { display: none !important; }
+  .note { background: #fff; border-color: #C8AE6E; }
+  .printmeta { display: block; font-size: 10px; color: #55677A;
+               max-width: 1500px; margin: 0 auto; padding: 0 20px 10px; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card { break-inside: avoid; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top__bar">
+    <span class="brand__name">CHAMPION</span>
+    <div class="who">קלאס MEN בני ברק<small>חורף 26  ·  2026-01-18 — 2026-01-18  ·  156 שורות הזמנה</small></div>
+    <div class="search">
+      <span>⌕</span>
+      <input id="q" type="search" placeholder="חיפוש קוד דגם או תאור…" autocomplete="off">
+    </div>
+    <button id="xlsxBtn" class="btn-x" type="button">⭳&nbsp;&nbsp;ייצוא לאקסל</button>
+    <button id="pdfBtn" class="btn-x btn-x--ghost" type="button">⎙&nbsp;&nbsp;ייצוא ל-PDF</button>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="filters" id="filters"></div>
+  <div class="ftoggle" id="ftoggleWrap" hidden>
+    <button type="button" id="ftoggle" aria-expanded="true"></button>
+  </div>
+  <div class="printmeta" id="printMeta"></div>
+</header>
+
+<main class="wrap">
+  <div class="note" id="pendingNote" hidden></div>
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>אין דגמים שמתאימים לסינון.</div>
+</main>
+
+<div id="zoom" class="zoom">
+  <div class="zoom__bar">
+    <button id="zClose" type="button" aria-label="סגור">×</button>
+    <button id="zIn" type="button" aria-label="הגדל">+</button>
+    <button id="zOut" type="button" aria-label="הקטן">−</button>
+  </div>
+  <div class="zoom__cap" id="zCap"></div>
+  <button id="zPrev" class="zoom__nav zoom__nav--prev" type="button" aria-label="הקודם" hidden>‹</button>
+  <button id="zNext" class="zoom__nav zoom__nav--next" type="button" aria-label="הבא" hidden>›</button>
+
+  <div class="zoom__stage" id="zStage"><img id="zImg" alt=""></div>
+
+  <div class="zoom__foot">
+    <div class="zoom__thumbs" id="zThumbs"></div>
+    <div class="zoom__hint">גלגלת להגדלה · דאבל-קליק · גרירה להזזה · Esc לסגירה</div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const DATA = {"config":{"statusLabels":{"s":"סופק","d":"לא יסופק","a":"לא סופק — זמין במלאי","p":"לא סופק — זמין חלקית","t":"לא סופק — תפוס ללקוח אחר","w":"טרם הגיע — בדרך מהספק","n":"לא סופק — אין מלאי"},"openStatuses":["d","a","p","t","w","n"],"unknownSeasons":[],"sizeOrder":["7","7.5","8","8.5","9","9.5","10","10.5","11","12","12.5","40","41","42","43","44","45","46"],"seasonOrder":["חורף 26"],"from":"2026-01-18","to":"2026-01-18","pendingSeasons":[],"hasBranches":false,"docLabel":"מספר הזמנה","docsLabel":"הזמנות","valueLabel":"סה\"כ הזמנות","paidLabel":"שולם ליחידה","vatRate":18.0,"labelVatBase":"סה\"כ לפני מע\"מ","labelVatTotal":"סה\"כ כולל מע\"מ"},"items":[{"c":"S60034-KK001","d":"CHAMPION-RN00 LOW CUT SHOE","cat":"הנעלה","br":"CHAMPION MENS FOOTWEAR","ag":"ADULT UNISEX","col":"","p":449.9,"w":195.61,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":156.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"7.5","q":1.0,"v":156.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":156.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":312.98,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9","q":2.0,"v":312.98,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":312.98,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10","q":1.0,"v":156.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":156.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":156.49,"dc":20.0,"st":"d","f":1}],"i":[{"t":"index_images/s60034kk001_1_t.jpg","l":"index_images/s60034kk001_1_l.jpg"}]},{"c":"S60068-KK001","d":"CHAMPION-RD18  WTR MID MID CUT","cat":"הנעלה","br":"CHAMPION MENS FOOTWEAR","ag":"ADULT UNISEX","col":"","p":399.9,"w":173.87,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":139.1,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"7.5","q":1.0,"v":139.1,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":139.1,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":278.19,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9","q":1.0,"v":139.1,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":278.19,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":278.19,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":139.1,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":139.1,"dc":20.0,"st":"d","f":1}],"i":[{"t":"index_images/s60068kk001_1_t.jpg","l":"index_images/s60068kk001_1_l.jpg"}]},{"c":"S22191-KK001","d":"CHAMPION-FX III LOW CUT SHOE-B","cat":"SNEAKERS","br":"CHAMPION MENS FOOTWEAR","ag":"MAN","col":"","p":399.9,"w":173.87,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":139.1,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":139.1,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":278.19,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"9","q":2.0,"v":278.19,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":278.19,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":278.19,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":139.1,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":139.1,"dc":20.0,"st":"w"}],"i":[{"t":"index_images/s22191kk001_1_t.jpg","l":"index_images/s22191kk001_1_l.jpg"},{"t":"index_images/s22191kk001_2_t.jpg","l":"index_images/s22191kk001_2_l.jpg"},{"t":"index_images/s22191kk001_3_t.jpg","l":"index_images/s22191kk001_3_l.jpg"},{"t":"index_images/s22191kk001_4_t.jpg","l":"index_images/s22191kk001_4_l.jpg"}]},{"c":"S60048-KK008","d":"CHAMPION-RT2500 LOW CUT SHOE","cat":"הנעלה","br":"CHAMPION MENS FOOTWEAR","ag":"ADULT UNISEX","col":"","p":349.9,"w":152.13,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":121.7,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":121.7,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":243.41,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"9","q":2.0,"v":243.41,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":243.41,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":243.41,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":121.7,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":121.7,"dc":20.0,"st":"w"}],"i":[{"t":"index_images/s60048kk008_1_t.jpg","l":"index_images/s60048kk008_1_l.jpg"},{"t":"index_images/s60048kk008_2_t.jpg","l":"index_images/s60048kk008_2_l.jpg"},{"t":"index_images/s60048kk008_3_t.jpg","l":"index_images/s60048kk008_3_l.jpg"},{"t":"index_images/s60048kk008_4_t.jpg","l":"index_images/s60048kk008_4_l.jpg"}]},{"c":"S60067-KK001","d":"CHAMPION-RD18  WTR LOW LOW CUT","cat":"הנעלה","br":"CHAMPION MENS FOOTWEAR","ag":"ADULT UNISEX","col":"","p":349.9,"w":152.13,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":121.7,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"7.5","q":1.0,"v":121.7,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":121.7,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":243.41,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9","q":1.0,"v":121.7,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":243.41,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":243.41,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":121.7,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":121.7,"dc":20.0,"st":"d","f":1}],"i":[{"t":"index_images/s60067kk001_1_t.jpg","l":"index_images/s60067kk001_1_l.jpg"},{"t":"index_images/s60067kk001_2_t.jpg","l":"index_images/s60067kk001_2_l.jpg"}]},{"c":"S21904-KK006","d":"CHAMPION-RD18 MID MID CUT SHOE","cat":"SNEAKERS","br":"CHAMPION MENS FOOTWEAR","ag":"MAN","col":"","p":299.9,"w":130.39,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":104.31,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":208.62,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"9","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":208.62,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":208.62,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":104.31,"dc":20.0,"st":"n"}],"i":[{"t":"index_images/s21904kk006_1_t.jpg","l":"index_images/s21904kk006_1_l.jpg"},{"t":"index_images/s21904kk006_2_t.jpg","l":"index_images/s21904kk006_2_l.jpg"},{"t":"index_images/s21904kk006_3_t.jpg","l":"index_images/s21904kk006_3_l.jpg"}]},{"c":"S21905-KK006","d":"CHAMPION-RD18 LOW LOW CUT SHOE","cat":"SNEAKERS","br":"CHAMPION MENS FOOTWEAR","ag":"MAN","col":"","p":299.9,"w":130.39,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":104.31,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":208.62,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"9","q":2.0,"v":208.62,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":208.62,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":208.62,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":104.31,"dc":20.0,"st":"n"}],"i":[{"t":"index_images/s21905kk006_1_t.jpg","l":"index_images/s21905kk006_1_l.jpg"},{"t":"index_images/s21905kk006_2_t.jpg","l":"index_images/s21905kk006_2_l.jpg"},{"t":"index_images/s21905kk006_3_t.jpg","l":"index_images/s21905kk006_3_l.jpg"},{"t":"index_images/s21905kk006_4_t.jpg","l":"index_images/s21905kk006_4_l.jpg"}]},{"c":"S21906-KK009","d":"CHAMPION-RD18 2.0 LOW LOW CUT","cat":"SNEAKERS","br":"CHAMPION MENS FOOTWEAR","ag":"MAN","col":"","p":299.9,"w":130.39,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":104.31,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":208.62,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"9","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":208.62,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":208.62,"dc":20.0,"st":"n"},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":104.31,"dc":20.0,"st":"n"}],"i":[{"t":"index_images/s21906kk009_1_t.jpg","l":"index_images/s21906kk009_1_l.jpg"},{"t":"index_images/s21906kk009_2_t.jpg","l":"index_images/s21906kk009_2_l.jpg"},{"t":"index_images/s21906kk009_3_t.jpg","l":"index_images/s21906kk009_3_l.jpg"},{"t":"index_images/s21906kk009_4_t.jpg","l":"index_images/s21906kk009_4_l.jpg"}]},{"c":"S22470-KK001","d":"CHAMPION-NEWMAN LOW CUT SHOE-B","cat":"SNEAKERS","br":"CHAMPION MENS FOOTWEAR","ag":"MAN","col":"","p":299.9,"w":130.39,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1}],"i":[{"t":"index_images/s22470kk001_1_t.jpg","l":"index_images/s22470kk001_1_l.jpg"},{"t":"index_images/s22470kk001_2_t.jpg","l":"index_images/s22470kk001_2_l.jpg"},{"t":"index_images/s22470kk001_3_t.jpg","l":"index_images/s22470kk001_3_l.jpg"}]},{"c":"S60007-KK005","d":"CHAMPION-WLK PRO LOW CUT SHOE","cat":"הנעלה","br":"CHAMPION MENS FOOTWEAR","ag":"ADULT UNISEX","col":"","p":299.9,"w":130.39,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"7.5","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1}],"i":[{"t":"index_images/s60007kk005_1_t.jpg","l":"index_images/s60007kk005_1_l.jpg"}]},{"c":"S60011-KK001","d":"CHAMPION-ALPHA MAX  LOW CUT SH","cat":"SNEAKERS","br":"CHAMPION MENS FOOTWEAR","ag":"ADULT UNISEX","col":"","p":299.9,"w":130.39,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"7.5","q":1.0,"v":104.31,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":104.31,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":208.62,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"9","q":2.0,"v":208.62,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":208.62,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"10","q":1.0,"v":104.31,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":104.31,"dc":20.0,"st":"w"},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":104.31,"dc":20.0,"st":"w"}],"i":[{"t":"index_images/s60011kk001_1_t.jpg","l":"index_images/s60011kk001_1_l.jpg"},{"t":"index_images/s60011kk001_2_t.jpg","l":"index_images/s60011kk001_2_l.jpg"},{"t":"index_images/s60011kk001_3_t.jpg","l":"index_images/s60011kk001_3_l.jpg"},{"t":"index_images/s60011kk001_4_t.jpg","l":"index_images/s60011kk001_4_l.jpg"}]},{"c":"S60047-KK001","d":"CHAMPION-ACE COURT LOW CUT SHO","cat":"הנעלה","br":"CHAMPION MENS FOOTWEAR","ag":"ADULT UNISEX","col":"","p":299.9,"w":130.39,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1}],"i":[{"t":"index_images/s60047kk001_1_t.jpg","l":"index_images/s60047kk001_1_l.jpg"}]},{"c":"S60072-KK001","d":"CHAMPION-RD18 HERITAGE LOW LOW","cat":"הנעלה","br":"CHAMPION MENS FOOTWEAR","ag":"ADULT UNISEX","col":"","p":299.9,"w":130.39,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"7.5","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":208.62,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":104.31,"dc":20.0,"st":"d","f":1}],"i":[{"t":"index_images/s60072kk001_1_t.jpg","l":"index_images/s60072kk001_1_l.jpg"}]},{"c":"S60010-KK001","d":"CHAMPION-FUZE LOW CUT SHOE","cat":"הנעלה","br":"CHAMPION MENS FOOTWEAR","ag":"ADULT UNISEX","col":"","p":249.9,"w":108.65,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":86.92,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"7.5","q":1.0,"v":86.92,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":86.92,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":173.84,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9","q":2.0,"v":173.84,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":173.84,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10","q":1.0,"v":86.92,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10.5","q":1.0,"v":86.92,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":1.0,"v":86.92,"dc":20.0,"st":"d","f":1}],"i":[{"t":"index_images/s60010kk001_1_t.jpg","l":"index_images/s60010kk001_1_l.jpg"}]},{"c":"CHFF885BLK","d":"MEMORY INNNER SOLE SLIDES-BLAC","cat":"FLIP FLOP","br":"CHAMPION MENS FOOTWEAR","ag":"MAN","col":"","p":149.9,"w":65.17,"r":[{"o":"1990079","s":"חורף 26","z":"40","q":1.0,"v":52.14,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"41","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"42","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"43","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"44","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"45","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"46","q":1.0,"v":52.14,"dc":20.0,"st":"a"}],"i":[{"t":"index_images/chff885blk_1_t.jpg","l":"index_images/chff885blk_1_l.jpg"},{"t":"index_images/chff885blk_2_t.jpg","l":"index_images/chff885blk_2_l.jpg"}]},{"c":"CHFF885BRN","d":"MEMORY INNNER SOLE SLIDES-BROW","cat":"FLIP FLOP","br":"CHAMPION MENS FOOTWEAR","ag":"MAN","col":"","p":149.9,"w":65.17,"r":[{"o":"1990079","s":"חורף 26","z":"40","q":1.0,"v":52.14,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"41","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"42","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"43","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"44","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"45","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"46","q":1.0,"v":52.14,"dc":20.0,"st":"a"}],"i":[{"t":"index_images/chff885brn_1_t.jpg","l":"index_images/chff885brn_1_l.jpg"},{"t":"index_images/chff885brn_2_t.jpg","l":"index_images/chff885brn_2_l.jpg"}]},{"c":"CHFF885NAV","d":"MEMORY INNNER SOLE SLIDES-NAVY","cat":"FLIP FLOP","br":"CHAMPION MENS FOOTWEAR","ag":"MAN","col":"","p":149.9,"w":65.17,"r":[{"o":"1990079","s":"חורף 26","z":"40","q":1.0,"v":52.14,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"41","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"42","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"43","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"44","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"45","q":2.0,"v":104.27,"dc":20.0,"st":"a"},{"o":"1990079","s":"חורף 26","z":"46","q":1.0,"v":52.14,"dc":20.0,"st":"a"}],"i":[{"t":"index_images/chff885nav_1_t.jpg","l":"index_images/chff885nav_1_l.jpg"},{"t":"index_images/chff885nav_2_t.jpg","l":"index_images/chff885nav_2_l.jpg"}]},{"c":"S22049-BS506","d":"CHAMPION-ALL AMERICAN SLIDE-BL","cat":"FLIP FLOP","br":"CHAMPION MENS FOOTWEAR","ag":"MAN","col":"","p":99.9,"w":43.43,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":34.74,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":34.74,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":69.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":69.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":69.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":2.0,"v":69.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"12","q":1.0,"v":34.74,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"12.5","q":1.0,"v":34.74,"dc":20.0,"st":"d","f":1}],"i":[{"t":"index_images/s22049bs506_1_t.jpg","l":"index_images/s22049bs506_1_l.jpg"},{"t":"index_images/s22049bs506_2_t.jpg","l":"index_images/s22049bs506_2_l.jpg"},{"t":"index_images/s22049bs506_3_t.jpg","l":"index_images/s22049bs506_3_l.jpg"},{"t":"index_images/s22049bs506_4_t.jpg","l":"index_images/s22049bs506_4_l.jpg"}]},{"c":"S22049-KK007","d":"CHAMPION-ALL AMERICAN SLIDE","cat":"הנעלה","br":"CHAMPION MENS FOOTWEAR","ag":"MAN","col":"","p":99.9,"w":43.43,"r":[{"o":"1990079","s":"חורף 26","z":"7","q":1.0,"v":34.74,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8","q":1.0,"v":34.74,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"8.5","q":2.0,"v":69.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"9.5","q":2.0,"v":69.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"10","q":2.0,"v":69.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"11","q":2.0,"v":69.49,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"12","q":1.0,"v":34.74,"dc":20.0,"st":"d","f":1},{"o":"1990079","s":"חורף 26","z":"12.5","q":1.0,"v":34.74,"dc":20.0,"st":"d","f":1}],"i":[{"t":"index_images/s22049kk007_1_t.jpg","l":"index_images/s22049kk007_1_l.jpg"},{"t":"index_images/s22049kk007_2_t.jpg","l":"index_images/s22049kk007_2_l.jpg"},{"t":"index_images/s22049kk007_3_t.jpg","l":"index_images/s22049kk007_3_l.jpg"},{"t":"index_images/s22049kk007_4_t.jpg","l":"index_images/s22049kk007_4_l.jpg"}]}]};
+const CFG = DATA.config;
+const ITEMS = DATA.items;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const units = v => Math.round(v).toLocaleString('he-IL');
+const money = v => '₪' + (Math.round(v * 100) / 100).toLocaleString('he-IL',
+  { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+ITEMS.forEach(it => {
+  it._hay = `${it.c} ${it.d} ${it.cat} ${it.br || ''}`.toLowerCase();
+});
+const GALLERY = {};
+ITEMS.forEach(it => { GALLERY[it.c] = it.i || []; });
+
+/* --------------------------------------------------------- מסננים --- */
+/* קבוצה ריקה = הכל, בדיוק כמו במסך ההזמנות העונתיות ובקטלוג המלאי.
+   עונה ומספר הזמנה מסננים *שורות* בתוך הדגם, ולכן הכמויות שעל הכרטיס
+   מחושבות מחדש: סינון להזמנה אחת מראה את הכמויות של אותה הזמנה בלבד. */
+/* 'b' = סניף. קיים רק בקטלוג של רשת: שם ההזמנה נכנסת למטה והסחורה
+   מתפצלת לסניפים, ובלי המסנן הזה אי אפשר לראות מה קיבל סניף אחד.
+   בקטלוג של לקוח רגיל אין לשורות שדה b, הקבוצה יוצאת ריקה ולא מוצגת. */
+const ROW_KEYS = { s: 's', o: 'o', b: 'b' };
+/* אותו עמוד משמש להזמנות ולחשבוניות. רק שם המסמך משתנה, ולכן הוא מגיע
+   מהנתונים ולא כתוב כאן — בקטלוג חשבוניות "מספר הזמנה" היה שקר. */
+const DOC_LABEL = CFG.docLabel || 'מספר הזמנה';
+const DOCS_LABEL = CFG.docsLabel || 'הזמנות';
+const VALUE_LABEL = CFG.valueLabel || 'סה"כ הזמנות';
+/* המחיר בפועל ליחידה. בקטלוג הזמנות זה מה ששולם, ובקטלוג של סחורה
+   שעוד בדרך עוד לא שולם כלום — ולכן גם התווית הזו מגיעה מהנתונים. */
+const PAID_LABEL = CFG.paidLabel || 'שולם ליחידה';
+/* מע"מ. כל הסכומים בעמוד מגיעים מהמחיר הסיטונאי נטו — כלומר לפני
+   מע"מ — ולכן הסיכום מוסיף עליהם. השיעור נשמר בתוך העמוד: קטלוג שכבר
+   נשלח ללקוח ממשיך להראות את המע"מ שלפיו נבנה. */
+const VAT_RATE = Number(CFG.vatRate) > 0 ? Number(CFG.vatRate) : 0;
+const vatOn = () => VAT_RATE > 0;
+const VAT_LABEL = `מע"מ ${String(Math.round(VAT_RATE * 100) / 100)}%`;
+const VAT_BASE_LABEL = CFG.labelVatBase || 'סה"כ לפני מע"מ';
+const VAT_TOTAL_LABEL = CFG.labelVatTotal || 'סה"כ כולל מע"מ';
+const vatOf = v => Math.round(Number(v || 0) * VAT_RATE) / 100;
+const withVat = v => Math.round(Number(v || 0) * (100 + VAT_RATE)) / 100;
+const GROUPS = [
+  { k: 's',   label: 'עונה',        row: true  },
+  { k: 'b',   label: 'סניף',        row: true  },
+  { k: 'o',   label: DOC_LABEL,     row: true,  cls: 'chip--doc' },
+  { k: 'cat', label: 'קטגוריה',     row: false },
+  { k: 'br',  label: 'מותג',        row: false },
+  { k: 'ag',  label: 'קבוצת גיל',   row: false },
+];
+/* סטטוס האספקה של כל שורה. הקודים והתוויות מגיעים מ-champion_status
+   דרך ה-config, כדי שהתוכנה, האקסל והעמוד ידברו באותן מילים. הנפילה
+   לברירת מחדל היא בשביל קטלוגים ישנים שנשמרו לפני שהסטטוס היה קיים. */
+const ST = CFG.statusLabels || { d: 'נפל — ללא ברקוד' };
+const OPEN_ST = CFG.openStatuses || ['d'];
+/* קטלוג ישן מכיר רק את הדגל הבינארי f. קריאה דרך הפונקציה הזו אומרת
+   שאותו עמוד פותח נכון גם קובץ שנבנה לפני השינוי. */
+function stOf(r) { return r.st || (r.f ? 'd' : ''); }
+function isOpen(r) { const s = stOf(r); return !!s && OPEN_ST.includes(s); }
+/* סדר הצגה קבוע: קודם מה שלא יגיע, אחר כך מה שאפשר לשלוח היום, ובסוף
+   מה שאין עליו מה לעשות. זה גם סדר הצ'יפים, גם סדר התוויות על הכרטיס
+   וגם מה שקובע את צבע שורת המידה כשיש בה כמה מצבים. */
+const ST_ORDER = ['d', 'a', 'p', 't', 'w', 'n', 's'];
+function rank(code) {
+  const i = ST_ORDER.indexOf(code);
+  return i < 0 ? ST_ORDER.length : i;
+}
+
+const state = { q: '', sel: {}, st: new Set(), filtersCollapsed: false };
+// מצב הכיווץ נשמר לדפדפן: מי שסגר את המסננים לא רוצה לסגור אותם שוב
+// בכל קטלוג שהוא פותח.
+try {
+  state.filtersCollapsed = localStorage.getItem('champion_filters_collapsed') === '1';
+} catch (e) { /* דפדפן בלי אחסון מקומי — פשוט לא זוכרים */ }
+GROUPS.forEach(g => { state.sel[g.k] = new Set(); });
+
+function rowsOf(item, skip) {
+  const sel = state.sel;
+  return item.r.filter(r =>
+    (skip === 's' || !sel.s.size || sel.s.has(r.s)) &&
+    (skip === 'b' || !sel.b.size || sel.b.has(r.b)) &&
+    (skip === 'o' || !sel.o.size || sel.o.has(r.o)) &&
+    (!state.st.size || state.st.has(stOf(r))));
+}
+function itemOK(item, skip) {
+  const sel = state.sel;
+  if (skip !== 'cat' && sel.cat.size && !sel.cat.has(item.cat)) return false;
+  if (skip !== 'br' && sel.br.size && !sel.br.has(item.br)) return false;
+  if (skip !== 'ag' && sel.ag.size && !sel.ag.has(item.ag)) return false;
+  if (state.q && !item._hay.includes(state.q)) return false;
+  return true;
+}
+function aggregate(rows) {
+  const sizes = new Map();
+  const docs = new Set(), seasons = new Set(), branches = new Set();
+  const discounts = new Set();
+  let qty = 0, value = 0, openQty = 0, openValue = 0;
+  /* צבירה לפי קוד סטטוס. דגם אחד יכול להחזיק כמה מצבים בו-זמנית —
+     מידה שנפלה, מידה שיושבת במלאי ומידה שכבר יצאה — ולכן הכרטיס מציג
+     תווית לכל מצב ולא מצב אחד "מייצג". */
+  const st = new Map();
+  rows.forEach(r => {
+    if (r.b) branches.add(r.b);
+    discounts.add(r.dc || 0);
+    const code = stOf(r);
+    if (r.z) {
+      const cur = sizes.get(r.z) || { q: 0, v: 0, st: '' };
+      cur.q += r.q; cur.v += r.v;
+      // המידה נצבעת לפי המצב החמור ביותר שנמצא בה: פער גובר על "סופק",
+      // ובתוך הפערים הסדר הוא סדר הטיפול.
+      if (code && (!cur.st || rank(code) < rank(cur.st))) cur.st = code;
+      sizes.set(r.z, cur);
+    }
+    docs.add(r.o); seasons.add(r.s);
+    qty += r.q; value += r.v;
+    if (code) {
+      const cur = st.get(code) || { q: 0, v: 0 };
+      cur.q += r.q; cur.v += r.v;
+      st.set(code, cur);
+    }
+    if (isOpen(r)) { openQty += r.q; openValue += r.v; }
+  });
+  // עיגול אחרי הצבירה: חיבור של floats נותן 5281.789999999999, וזה נכתב
+  // ככה לתוך האקסל המיוצא.
+  const round2 = v => Math.round(v * 100) / 100;
+  sizes.forEach(b => { b.v = round2(b.v); });
+  st.forEach(b => { b.v = round2(b.v); });
+  return { sizes, docs, seasons, branches, discounts, qty, st,
+           value: round2(value), openQty, openValue: round2(openValue) };
+}
+
+/* הערכים של כל קבוצה, עם ספירה שמתעלמת מהבחירה של הקבוצה עצמה — אחרת
+   בחירת עונה אחת הייתה מאפסת את שאר העונות ואי אפשר להוסיף עוד אחת. */
+function facetValues(group) {
+  const counts = new Map();
+  ITEMS.forEach(item => {
+    if (!itemOK(item, group.k)) return;
+    const rows = rowsOf(item, group.k);
+    if (!rows.length) return;
+    if (group.row) {
+      new Set(rows.map(r => r[ROW_KEYS[group.k]])).forEach(v => {
+        if (v) counts.set(v, (counts.get(v) || 0) + 1);
+      });
+    } else {
+      const v = item[group.k];
+      if (v) counts.set(v, (counts.get(v) || 0) + 1);
+    }
+  });
+  let values = Array.from(counts.keys());
+  if (group.k === 's') {
+    values.sort((a, b) => CFG.seasonOrder.indexOf(a) - CFG.seasonOrder.indexOf(b));
+  } else if (group.k === 'o') {
+    values.sort().reverse();
+  } else {
+    values.sort((a, b) => counts.get(b) - counts.get(a));
+  }
+  // מה שכבר סומן נשאר תמיד ברשימה, גם אם הסינון האחר הוציא אותו
+  state.sel[group.k].forEach(v => { if (!counts.has(v)) values.unshift(v); });
+  return values.map(v => [v, counts.get(v) || 0]);
+}
+
+function renderFilters() {
+  const host = $('#filters');
+  const rows = [];
+  GROUPS.forEach(group => {
+    const values = facetValues(group);
+    if (values.length < 2 && !state.sel[group.k].size) return;
+    const chips = values.map(([v, n]) =>
+      `<button class="chip ${group.cls || ''}" type="button" data-g="${group.k}"
+               data-v="${esc(v)}" aria-pressed="${state.sel[group.k].has(v)}"
+       >${esc(v)}<span class="chip__n">${n}</span></button>`).join('');
+    rows.push(`<div class="frow"><b>${group.label}</b><div class="fchips">${chips}</div></div>`);
+  });
+  /* מסנן הסטטוס — הפעולה שבגללה פותחים את הקטלוג הזה מול לקוח. צ'יפ
+     לכל מצב שבאמת קיים בקטלוג, עם כמה דגמים בו, כדי שהשיחה תתחיל
+     מ"מה אפשר לשלוח היום" ולא מרשימה אחת של "לא סופק". */
+  const counts = new Map();
+  ITEMS.forEach(item => {
+    if (!itemOK(item)) return;
+    new Set(item.r.map(stOf).filter(Boolean)).forEach(
+      c => counts.set(c, (counts.get(c) || 0) + 1));
+  });
+  const codes = ST_ORDER.filter(c => counts.has(c) || state.st.has(c));
+  if (codes.length) {
+    const chips = codes.map(c =>
+      `<button class="chip chip--st chip--st-${c}" type="button" data-st="${c}"
+               aria-pressed="${state.st.has(c)}"
+       >${esc(ST[c] || c)}<span class="chip__n">${counts.get(c) || 0}</span></button>`
+    ).join('');
+    rows.push(`<div class="frow frow--tools"><b>סטטוס אספקה</b>
+      <div class="fchips">${chips}</div></div>`);
+  }
+  const active = GROUPS.reduce((a, g) => a + state.sel[g.k].size, 0)
+    + state.st.size;
+  if (active) {
+    rows.push(`<div class="frow frow--tools"><b></b>
+      <button class="freset" id="reset" type="button">נקה ${active} מסננים</button></div>`);
+  }
+  host.innerHTML = rows.join('');
+  renderFilterToggle(rows.length, active);
+}
+
+/* כפתור הכיווץ מופיע רק כשיש באמת הרבה מסננים. בקטלוג של הזמנה אחת
+   יש שתי שורות מסננים, וכפתור שמציע לכווץ אותן הוא רעש. */
+function renderFilterToggle(rowCount, active) {
+  const wrap = $('#ftoggleWrap');
+  const btn = $('#ftoggle');
+  const many = rowCount >= 4;
+  wrap.hidden = !many;
+  if (!many) {
+    $('#filters').classList.remove('is-collapsed');
+    return;
+  }
+  const collapsed = state.filtersCollapsed;
+  $('#filters').classList.toggle('is-collapsed', collapsed);
+  btn.setAttribute('aria-expanded', String(!collapsed));
+  btn.innerHTML = collapsed
+    ? `הצג מסננים ▾${active ? `<span class="n">${active} פעילים</span>` : ''}`
+    : 'כווץ מסננים ▴';
+}
+
+/* ---------------------------------------------------------- ציור --- */
+function visibleItems() {
+  const out = [];
+  ITEMS.forEach(item => {
+    if (!itemOK(item)) return;
+    const rows = rowsOf(item);
+    if (!rows.length) return;
+    const agg = aggregate(rows);
+    if (agg.qty <= 0) return;
+    out.push({ item, agg });
+  });
+  return out;
+}
+
+/* ההנחה שהלקוח קיבל בפועל. אחוז אחד כשהוא אחיד, טווח כשלא — הצגת
+   ממוצע כאן הייתה יוצרת מספר שאף שורה בחשבונית לא מכילה. */
+function discountText(agg) {
+  const values = Array.from(agg.discounts).filter(v => v > 0).sort((a, b) => a - b);
+  if (!values.length) return '';
+  const lo = values[0], hi = values[values.length - 1];
+  return lo === hi ? `${lo}%` : `${lo}%–${hi}%`;
+}
+
+function cardHTML(item, agg) {
+  const imgs = item.i || [];
+  const media = imgs.length
+    ? `<img src="${esc(imgs[0].t)}" alt="${esc(item.c)}" loading="lazy">` +
+      (imgs.length > 1 ? `<span class="card__more">${imgs.length} תמונות</span>` : '')
+    : `<div class="ph"><b>CHAMPION</b><span>${esc(item.c)}</span></div>`;
+
+  const tags = [];
+  ST_ORDER.forEach(c => {
+    const b = agg.st.get(c);
+    // "סופק" לא מקבל תווית: הוא המצב הרגיל, ותווית עליו הייתה מציפה
+    // את הכרטיס בירוק ומחביאה את מה שבאמת צריך טיפול.
+    if (b && c !== 's') {
+      tags.push(`<span class="tag tag--${c}">${esc(ST[c] || c)} ${money(b.v)}</span>`);
+    }
+  });
+  Array.from(agg.seasons).sort((a, b) =>
+    CFG.seasonOrder.indexOf(a) - CFG.seasonOrder.indexOf(b))
+    .forEach(s => tags.push(`<span class="tag tag--season">${esc(s)}</span>`));
+  Array.from(agg.docs).sort().forEach(d =>
+    tags.push(`<span class="tag tag--doc">${esc(d)}</span>`));
+  [item.cat, item.col, item.ag].forEach(v => {
+    if (v) tags.push(`<span class="tag">${esc(v)}</span>`);
+  });
+
+  const ordered = CFG.sizeOrder.filter(s => agg.sizes.has(s));
+  Array.from(agg.sizes.keys()).forEach(s => {
+    if (!ordered.includes(s)) ordered.push(s);
+  });
+  const body = ordered.map(size => {
+    const b = agg.sizes.get(size);
+    return `<tr class="${b.st ? 'st-' + b.st : ''}"><td class="size">${esc(size)}</td>
+            <td>${units(b.q)}</td>
+            <td>${money(b.q ? b.v / b.q : 0)}</td><td>${money(b.v)}</td></tr>`;
+  }).join('') +
+    `<tr class="total"><td>סה"כ</td><td>${units(agg.qty)}</td><td></td>
+     <td>${money(agg.value)}</td></tr>`;
+
+  const paid = agg.qty ? agg.value / agg.qty : 0;
+  return `
+<article class="card ${agg.st.has('d') ? 'card--d' : (agg.st.has('a') ? 'card--a' : '')}">
+  <button class="card__media" type="button" data-zoom="${esc(item.c)}"
+          aria-label="הגדל ${esc(item.c)}">${media}</button>
+  <div class="card__body">
+    <div>
+      <div class="card__code">${esc(item.c)}</div>
+      <div class="card__desc">${esc(item.d)}</div>
+    </div>
+    <div class="tags">${tags.join('')}</div>
+    <div class="prices">
+      <span>מחירון צרכן<b>${money(item.p)}</b></span>
+      <span>סיטונאי<b>${money(item.w)}</b></span>
+      <span class="paid">${PAID_LABEL}<b>${money(paid)}</b></span>
+      ${discountText(agg) ? `<span class="disc">הנחה<b>${discountText(agg)}</b></span>` : ''}
+    </div>
+    <div class="sizes-wrap">
+      <table class="sizes">
+        <thead><tr><th>מידה</th><th>כמות</th><th>מחיר</th><th>סה"כ</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+  </div>
+</article>`;
+}
+
+let shown = [];
+function render() {
+  shown = visibleItems();
+  renderFilters();
+  $('#grid').innerHTML = shown.map(v => cardHTML(v.item, v.agg)).join('');
+  $('#empty').hidden = shown.length > 0;
+
+  let qty = 0, value = 0;
+  const docs = new Set(), allDiscounts = new Set();
+  const stTotals = new Map();      // קוד -> { v, models }
+  shown.forEach(v => {
+    qty += v.agg.qty; value += v.agg.value;
+    v.agg.docs.forEach(d => docs.add(d));
+    v.agg.discounts.forEach(d => allDiscounts.add(d));
+    v.agg.st.forEach((b, c) => {
+      const cur = stTotals.get(c) || { v: 0, models: 0 };
+      cur.v += b.v; cur.models++;
+      stTotals.set(c, cur);
+    });
+  });
+  const cells = [
+    ['דגמים', units(shown.length), ''],
+    ['יחידות', units(qty), ''],
+    [vatOn() ? VALUE_LABEL + ' — לפני מע"מ' : VALUE_LABEL,
+     '₪' + Math.round(value).toLocaleString('he-IL'), ''],
+  ];
+  if (vatOn()) {
+    cells.push([VAT_LABEL,
+                '₪' + Math.round(vatOf(value)).toLocaleString('he-IL'), '']);
+    cells.push([VAT_TOTAL_LABEL,
+                '₪' + Math.round(withVat(value)).toLocaleString('he-IL'),
+                'stat--vat']);
+  }
+  cells.push([DOCS_LABEL, units(docs.size), '']);
+  const overallDiscount = discountText({ discounts: allDiscounts });
+  if (overallDiscount) {
+    cells.push(['הנחת לקוח', overallDiscount, '']);
+  }
+  // תא לכל מצב שקיים בפועל, בסדר הטיפול. "סופק" נכנס גם הוא — בלעדיו
+  // אי אפשר לראות במבט אחד איזה חלק מההזמנה כבר סגור.
+  ST_ORDER.forEach(c => {
+    const b = stTotals.get(c);
+    if (!b) return;
+    cells.push([`${ST[c] || c} · ${b.models} דגמים`,
+                '₪' + Math.round(b.v).toLocaleString('he-IL'), 'stat--' + c]);
+  });
+  $('#strip').innerHTML = cells.map(([label, v, cls]) =>
+    `<div class="stat ${cls}"><b>${v}</b><span>${label}</span></div>`).join('');
+
+  /* עונה בלי קובץ ייבוא היא עונה שאי אפשר לומר עליה כלום. עדיף לומר
+     את זה בראש העמוד מאשר להשאיר קטלוג שנראה כאילו הכול בו תקין. */
+  const unknown = CFG.unknownSeasons || CFG.pendingSeasons || [];
+  const note = $('#pendingNote');
+  note.hidden = !unknown.length;
+  if (unknown.length) {
+    note.innerHTML = `<b>⚠ אין עדיין נתוני ייבוא עבור ${unknown.map(esc).join(', ')}.</b>
+      בעונות האלה טרם הונפקו ברקודים ואין קובץ ייבוא להצליב מולו, ולכן
+      שורותיהן נשארות ללא סטטוס אספקה — לא מפני שהכול תקין, אלא מפני
+      שעוד אין מה לבדוק.`;
+  }
+
+  $('#count').innerHTML = `<strong>${shown.length}</strong> דגמים` +
+    (shown.length !== ITEMS.length ? ` מתוך ${ITEMS.length}` : '');
+  $('#xlsxBtn').disabled = $('#pdfBtn').disabled = shown.length === 0;
+}
+
+$('#q').addEventListener('input', e => {
+  state.q = e.target.value.trim().toLowerCase();
+  render();
+});
+$('#filters').addEventListener('click', e => {
+  const chip = e.target.closest('[data-g]');
+  if (chip) {
+    const set = state.sel[chip.dataset.g];
+    const value = chip.dataset.v;
+    set.has(value) ? set.delete(value) : set.add(value);
+    return render();
+  }
+  const stChip = e.target.closest('[data-st]');
+  if (stChip) {
+    const code = stChip.dataset.st;
+    state.st.has(code) ? state.st.delete(code) : state.st.add(code);
+    return render();
+  }
+  if (e.target.id === 'reset') {
+    GROUPS.forEach(g => state.sel[g.k].clear());
+    state.st.clear();
+    render();
+  }
+});
+
+$('#ftoggle').addEventListener('click', () => {
+  state.filtersCollapsed = !state.filtersCollapsed;
+  try {
+    localStorage.setItem('champion_filters_collapsed',
+                         state.filtersCollapsed ? '1' : '0');
+  } catch (e) { /* לא קריטי */ }
+  renderFilters();
+});
+
+/* ------------------------------------------------------ ייצוא XLSX --- */
+/* xlsx אמיתי בלי שום ספרייה: ZIP במצב store + XML מינימלי, ותאי טקסט
+   כ-inlineStr כדי שלא יידרש חלק sharedStrings. אותה שיטה כמו בקטלוג
+   המלאי. מייצא בדיוק את מה שמסונן על המסך. */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const parts = [], central = [];
+  let offset = 0;
+  files.forEach(f => {
+    const name = enc.encode(f.name);
+    const data = enc.encode(f.data);
+    const crc = crc32(data);
+    const local = new Uint8Array(30 + name.length);
+    const dv = new DataView(local.buffer);
+    dv.setUint32(0, 0x04034B50, true);
+    dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+    dv.setUint16(8, 0, true);
+    dv.setUint32(14, crc, true);
+    dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+    dv.setUint16(26, name.length, true);
+    local.set(name, 30);
+    parts.push(local, data);
+
+    const cen = new Uint8Array(46 + name.length);
+    const cv = new DataView(cen.buffer);
+    cv.setUint32(0, 0x02014B50, true);
+    cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, name.length, true);
+    cv.setUint32(42, offset, true);
+    cen.set(name, 46);
+    central.push(cen);
+    offset += local.length + data.length;
+  });
+  const centralSize = central.reduce((a, c) => a + c.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054B50, true);
+  ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end],
+    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xesc = s => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+const txt = (v, s = 0) => ({ v: v == null ? '' : String(v), s, num: false });
+const num = (v, s = 0) => ({ v: Number(v) || 0, s, num: true });
+
+function sheetXML(rows, widths) {
+  const colLetter = n => {
+    let out = '';
+    while (n > 0) { const m = (n - 1) % 26; out = String.fromCharCode(65 + m) + out; n = (n - m - 1) / 26; }
+    return out;
+  };
+  const cols = (widths || []).map((w, i) =>
+    `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+  const body = rows.map((cells, r) => {
+    const tds = cells.map((cell, c) => {
+      if (!cell || cell.v === '' || cell.v == null) return '';
+      const ref = colLetter(c + 1) + (r + 1);
+      const style = cell.s ? ` s="${cell.s}"` : '';
+      if (cell.num) return `<c r="${ref}"${style}><v>${cell.v}</v></c>`;
+      return `<c r="${ref}"${style} t="inlineStr"><is><t xml:space="preserve">${xesc(cell.v)}</t></is></c>`;
+    }).join('');
+    return `<row r="${r + 1}">${tds}</row>`;
+  }).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<cols>${cols}</cols>
+<sheetData>${body}</sheetData></worksheet>`;
+}
+
+const S_TITLE = 1, S_SUB = 2, S_HEAD = 3, S_MONEY = 4, S_BOLD = 5, S_TOTAL = 6, S_TOTAL_MONEY = 7;
+const XLSX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;₪&quot;\\ #,##0.00"/></numFmts>
+<fonts count="5">
+<font><sz val="11"/><name val="Calibri"/></font>
+<font><b/><sz val="16"/><color rgb="FFC9A84C"/><name val="Calibri"/></font>
+<font><sz val="10"/><color rgb="FF55677A"/><name val="Calibri"/></font>
+<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+<font><b/><sz val="12"/><color rgb="FF0D1B2A"/><name val="Calibri"/></font>
+</fonts>
+<fills count="5">
+<fill><patternFill patternType="none"/></fill>
+<fill><patternFill patternType="gray125"/></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FF0D1B2A"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FF16283C"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFC9A84C"/></patternFill></fill>
+</fills>
+<borders count="1"><border/></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="8">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="4" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+<xf numFmtId="164" fontId="4" fillId="4" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+function activeFilterText() {
+  const parts = [];
+  GROUPS.forEach(g => {
+    if (state.sel[g.k].size) {
+      parts.push(g.label + ': ' + Array.from(state.sel[g.k]).join(', '));
+    }
+  });
+  if (state.st.size) {
+    parts.push('סטטוס: ' + ST_ORDER.filter(c => state.st.has(c))
+      .map(c => ST[c] || c).join(', '));
+  }
+  if (state.q) parts.push('חיפוש: ' + state.q);
+  const unknown = CFG.unknownSeasons || CFG.pendingSeasons || [];
+  if (unknown.length) {
+    parts.push('ללא נתוני ייבוא: ' + unknown.join(', '));
+  }
+  return parts.join('  ·  ') || 'ללא סינון';
+}
+
+function safeFileName(name) {
+  return String(name == null ? '' : name)
+    .replace(/[\\\/:*?"<>|]/g, '-')
+    .replace(/\s+/g, ' ').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 120);
+}
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function exportXLSX() {
+  if (!shown.length) return;
+  /* עמודה לכל מידה ולא תא טקסט אחד: ככה המחסן מלקט לפי טור, ואפשר
+     לסכם כמה יחידות מכל מידה יצאו בסך הכל. */
+  const usedSizes = CFG.sizeOrder.filter(s => shown.some(v => v.agg.sizes.has(s)));
+  shown.forEach(v => v.agg.sizes.forEach((_b, s) => {
+    if (!usedSizes.includes(s)) usedSizes.push(s);
+  }));
+
+  const who = document.querySelector('.who').childNodes[0].textContent.trim();
+  const grid = [];
+  grid.push([txt('Champion — ' + who, S_TITLE)]);
+  grid.push([txt(document.querySelector('.who small').textContent, S_SUB)]);
+  grid.push([txt(activeFilterText(), S_SUB)]);
+  const withBranches = shown.some(v => v.agg.branches.size);
+  grid.push(['קוד דגם', 'תאור פריט', 'קטגוריה', 'מותג', 'עונות']
+    .concat(withBranches ? ['סניפים'] : [],
+            [DOCS_LABEL, 'מחירון צרכן', 'סיטונאי', 'הנחה'])
+    .concat(usedSizes, ['יחידות', 'סה"כ', 'סטטוס אספקה', 'פער פתוח ₪',
+                        'מידות עם פער'])
+    .map(h => txt(h, S_HEAD)));
+
+  let totalQty = 0, totalValue = 0, totalOpen = 0;
+  shown.forEach(({ item, agg }) => {
+    totalQty += agg.qty; totalValue += agg.value; totalOpen += agg.openValue;
+    // הסטטוסים בשורה אחת, בסדר הטיפול — ככה אפשר למיין את הגיליון
+    // לפי העמודה הזו ולקבל קודם את מה שלא יגיע ואחריו את מה שאפשר לשלוח.
+    const stText = ST_ORDER.filter(c => agg.st.has(c))
+      .map(c => `${ST[c] || c} (${Math.round(agg.st.get(c).v).toLocaleString('he-IL')})`)
+      .join('; ');
+    const openSizes = Array.from(agg.sizes.entries())
+      .filter(([, b]) => b.st && OPEN_ST.includes(b.st)).map(([s]) => s);
+    grid.push([txt(item.c, S_BOLD), txt(item.d), txt(item.cat), txt(item.br),
+               txt(Array.from(agg.seasons).join(', '))]
+      .concat(withBranches
+        ? [txt(Array.from(agg.branches).sort().join(', '))] : [],
+        [txt(Array.from(agg.docs).sort().join(', ')),
+         num(item.p, S_MONEY), num(item.w, S_MONEY),
+         txt(discountText(agg))])
+      .concat(usedSizes.map(s => {
+        const b = agg.sizes.get(s);
+        return b && b.q ? num(b.q) : null;
+      }), [num(agg.qty, S_BOLD), num(agg.value, S_MONEY), txt(stText),
+           agg.openValue ? num(agg.openValue, S_MONEY) : null,
+           txt(openSizes.join(', '))]));
+  });
+
+  const sizeTotals = usedSizes.map(s => num(shown.reduce((sum, v) => {
+    const b = v.agg.sizes.get(s);
+    return sum + (b ? b.q : 0);
+  }, 0), S_TOTAL));
+  const lead = withBranches ? 10 : 9;     // עמודות לפני בלוק המידות
+  const pad = () => Array(lead - 1).fill(null);
+  const sizePad = usedSizes.map(() => null);
+  grid.push([txt(vatOn() ? VAT_BASE_LABEL : 'סה"כ', S_TOTAL)].concat(pad())
+    .concat(sizeTotals, [num(totalQty, S_TOTAL), num(totalValue, S_TOTAL_MONEY),
+                         null, num(totalOpen, S_TOTAL_MONEY), null]));
+  /* המע"מ חל גם על "פער פתוח" — זו סחורה שעוד תחויב, ובלי זה שתי
+     עמודות כסף באותו גיליון היו מדברות בשתי שפות. */
+  if (vatOn()) {
+    grid.push([txt(VAT_LABEL, S_TOTAL)].concat(pad())
+      .concat(sizePad, [null, num(vatOf(totalValue), S_TOTAL_MONEY),
+                        null, num(vatOf(totalOpen), S_TOTAL_MONEY), null]));
+    grid.push([txt(VAT_TOTAL_LABEL, S_TOTAL)].concat(pad())
+      .concat(sizePad, [null, num(withVat(totalValue), S_TOTAL_MONEY),
+                        null, num(withVat(totalOpen), S_TOTAL_MONEY), null]));
+  }
+
+  const widths = [20, 34, 16, 18, 16].concat(withBranches ? [26] : [],
+                                             [20, 14, 14, 10])
+    .concat(usedSizes.map(s => Math.max(6, String(s).length + 3)),
+            [12, 16, 40, 14, 20]);
+
+  const files = [
+    { name: '[Content_Types].xml', data:
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>` },
+    { name: '_rels/.rels', data:
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>` },
+    { name: 'xl/workbook.xml', data:
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheets><sheet name="הזמנות" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+    { name: 'xl/_rels/workbook.xml.rels', data:
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>` },
+    { name: 'xl/styles.xml', data: XLSX_STYLES },
+    { name: 'xl/worksheets/sheet1.xml', data: sheetXML(grid, widths) },
+  ];
+  download(zipStore(files), (safeFileName(who) || 'orders') + '.xlsx');
+}
+
+/* ייצוא ל-PDF דרך הדפסת הדפדפן ("שמור כ-PDF"). הכרטיסים כבר בעמוד,
+   וגיליון ההדפסה מסתיר את המסננים ומדפיס רק את מה שמסונן. */
+function exportPDF() {
+  if (!shown.length) return;
+  window.print();
+}
+window.addEventListener('beforeprint', () => {
+  $('#printMeta').textContent = activeFilterText();
+});
+
+$('#xlsxBtn').addEventListener('click', exportXLSX);
+$('#pdfBtn').addEventListener('click', exportPDF);
+
+/* ---------------------------------------------------------------- זום --- */
+/* ה-CSS כבר מקטין את התמונה לגודל המסך, ולכן scale=1 תמיד נכנס במלואו
+   וה-transform רק מכפיל מעליו. אין כאן חישוב fit ב-JS בכוונה: חישוב כזה
+   רץ לפעמים לפני שהתמונה נטענה ואז התמונה נפרסת בגודל מלא וגולשת. */
+let scale = 1, ox = 0, oy = 0, dragging = false, from = null, current = null, gi = 0;
+const zoom = $('#zoom'), zImg = $('#zImg'), zCap = $('#zCap');
+const zThumbs = $('#zThumbs'), zPrev = $('#zPrev'), zNext = $('#zNext');
+
+const shots = code => (GALLERY[code] || []);
+
+function openZoom(code, index) {
+  const images = shots(code);
+  if (!images.length) return;
+  current = code; gi = index || 0;
+  zoom.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  renderThumbs();
+  show();
+}
+function closeZoom() {
+  zoom.classList.remove('open');
+  document.body.style.overflow = '';
+  current = null;
+}
+function show() {
+  const images = shots(current);
+  scale = 1; ox = 0; oy = 0;
+  zImg.src = images[gi].l;
+  zCap.textContent = current + (images.length > 1 ? `   ${gi + 1} / ${images.length}` : '');
+  const many = images.length > 1;
+  zPrev.hidden = zNext.hidden = !many;
+  Array.from(zThumbs.children).forEach((button, index) =>
+    button.setAttribute('aria-current', String(index === gi)));
+  apply();
+}
+function renderThumbs() {
+  const images = shots(current);
+  zThumbs.innerHTML = images.length > 1
+    ? images.map((image, index) =>
+        `<button type="button" data-gi="${index}" aria-current="${index === gi}">
+           <img src="${image.t}" alt=""></button>`).join('')
+    : '';
+}
+function apply() {
+  zImg.style.transform = `translate(${ox}px, ${oy}px) scale(${scale})`;
+  zImg.classList.toggle('zoomed', scale > 1);
+}
+function zoomBy(factor) {
+  scale = Math.max(1, Math.min(6, scale * factor));
+  if (scale === 1) { ox = 0; oy = 0; }
+  apply();
+}
+function step(delta) {
+  const images = shots(current);
+  if (images.length < 2) return;
+  gi = (gi + delta + images.length) % images.length;
+  show();
+}
+
+document.getElementById('grid').addEventListener('click', e => {
+  const media = e.target.closest('[data-zoom]');
+  if (media) openZoom(media.dataset.zoom, 0);
+});
+$('#zClose').addEventListener('click', closeZoom);
+$('#zIn').addEventListener('click', () => zoomBy(1.4));
+$('#zOut').addEventListener('click', () => zoomBy(1 / 1.4));
+zPrev.addEventListener('click', () => step(-1));
+zNext.addEventListener('click', () => step(1));
+zThumbs.addEventListener('click', e => {
+  const button = e.target.closest('[data-gi]');
+  if (button) { gi = +button.dataset.gi; show(); }
+});
+// סגירה רק בלחיצה על הרקע עצמו, לא על הבמה שמכילה את התמונה
+zoom.addEventListener('click', e => {
+  if (e.target === zoom || e.target.id === 'zStage') closeZoom();
+});
+zoom.addEventListener('wheel', e => {
+  e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.16 : 1 / 1.16);
+}, { passive: false });
+zImg.addEventListener('dblclick', () => zoomBy(scale > 1 ? 1 / scale : 2.4));
+zImg.addEventListener('pointerdown', e => {
+  if (scale <= 1) return;
+  dragging = true; from = { x: e.clientX - ox, y: e.clientY - oy };
+  zImg.classList.add('dragging'); zImg.setPointerCapture(e.pointerId);
+});
+zImg.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  ox = e.clientX - from.x; oy = e.clientY - from.y; apply();
+});
+zImg.addEventListener('pointerup', () => {
+  dragging = false; zImg.classList.remove('dragging');
+});
+document.addEventListener('keydown', e => {
+  if (!current) return;
+  if (e.key === 'Escape') return closeZoom();
+  if (e.key === 'ArrowLeft') step(1);
+  if (e.key === 'ArrowRight') step(-1);
+});
+
+render();
+</script>
+</body>
+</html>
